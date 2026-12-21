@@ -6,5 +6,5 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && vercel dev"
   },
-  "engines": { "node": ">=20" }
+  "engines": { "node": "22.x" }
 }

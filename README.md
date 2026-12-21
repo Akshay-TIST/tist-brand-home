@@ -12,7 +12,7 @@ public/            static site served by Vercel (index.html is built, images in 
 src/app.html       the dashboard page (prototype UI)
 src/live.js        live-data layer, inlined into the page at build time
 scripts/build.mjs  builds public/index.html from the two files above
-api/               Vercel serverless functions (Node 20+, no dependencies)
+api/               Vercel serverless functions (Node 22, no dependencies)
   auth/login.js      sends the brand to Facebook Login with the 5 permissions
   auth/callback.js   code -> long-lived token -> Page token + Instagram ID, stored in a sealed cookie
   me.js              who is connected; switch Page; disconnect
