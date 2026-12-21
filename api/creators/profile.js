@@ -1,6 +1,6 @@
 import { send, fail } from "../../lib/graph.js";
 import { getSession, activePage } from "../../lib/session.js";
-import { getCreator, businessDiscovery, isTestCreator, ADVANCED, isNotFound } from "../../lib/discovery.js";
+import { getCreator, businessDiscovery, ownAudience, isTestCreator, ADVANCED, isNotFound } from "../../lib/discovery.js";
 
 export default async function handler(req, res) {
   const s = getSession(req), page = activePage(s);
@@ -16,6 +16,11 @@ export default async function handler(req, res) {
     // Real public data for any professional account; fills in when the marketplace can't
     if (!c) c = await businessDiscovery(page, username, s.ut);
     if (!c) return send(res, 404, { error: "username_not_found", message: "We couldn't find that Instagram username." });
+    // Your own account: Meta shares its real follower demographics
+    if (username.toLowerCase() === String(page.ig.username).toLowerCase()) {
+      const a = await ownAudience(page, s.ut);
+      if (a.cities || a.ages || a.genders) { c.audience = a; c.ownAudience = true; }
+    }
     res.setHeader("Cache-Control", "private, max-age=1800");
     send(res, 200, c);
   } catch (e) {
