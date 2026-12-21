@@ -1,6 +1,10 @@
 /* ---------- V5 live data: Meta Creator Discovery (inlined into public/index.html by scripts/build.mjs) ---------- */
 const LIVE={on:false,configured:false,page:null,pages:[],res:null,key:"",busy:0,err:null};
 window.LIVEPIC=window.LIVEPIC||{};
+/* avatar for creators with no usable photo (Meta's test accounts have none) */
+const lvAvatar=u=>{const ch=(u||"?").replace(/[^a-z0-9]/gi,"").charAt(0).toUpperCase()||"?",hues=[262,214,330,190,24,150],h=hues[[...(u||"")].reduce((a,c)=>a+c.charCodeAt(0),0)%hues.length];
+ return"data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},55%,92%)"/><stop offset="1" stop-color="hsl(${h},45%,80%)"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><text x="200" y="250" dy=".35em" text-anchor="middle" font-family="Geist,Helvetica,Arial,sans-serif" font-size="150" font-weight="500" fill="hsl(${h},35%,38%)">${ch}</text></svg>`)};
+addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&!t.dataset.fb){t.dataset.fb=1;const k=Object.keys(LIVEPIC).find(x=>LIVEPIC[x]===t.getAttribute("src"));if(k){LIVEPIC[k]=lvAvatar(C[k]&&C[k].h)}t.src=lvAvatar(k?C[k]&&C[k].h:"")}},true);
 const LV_INTEREST={"Beauty":["BEAUTY"],"Fashion":["FASHION"],"Food & Drink":["FOOD_AND_DRINK"],"Health & Fitness":["FITNESS_AND_WORKOUTS"],"Travel":["TRAVEL_AND_LEISURE_ACTIVITIES"],"Weddings":["HOLIDAYS_AND_CELEBRATIONS"],"Tech & Gadgets":["SCIENCE_AND_TECH"],"Finance & Business":["BUSINESS_FINANCE_AND_ECONOMICS"],"Education":["EDUCATION_AND_LEARNING"],"Entertainment":["TV_AND_MOVIES","MUSIC_AND_AUDIO","PERFORMING_ARTS"],"Arts & Creativity":["VISUAL_ARTS_ARCHITECTURE_AND_CRAFTS"],"Automotive":["VEHICLES_AND_TRANSPORTATION"],"Sports":["SPORTS"],"Pets":["ANIMALS_AND_PETS"],"Lifestyle":["HOME_AND_GARDEN"],"Parenting & Family":["HOME_AND_GARDEN"]};
 const LV_LANG={English:"en",Hindi:"hi",Bengali:"bn",Marathi:"mr",Telugu:"te",Tamil:"ta",Gujarati:"gu",Kannada:"kn",Malayalam:"ml",Odia:"or",Punjabi:"pa",Assamese:"as",Urdu:"ur",Nepali:"ne",Arabic:"ar",French:"fr",Spanish:"es"};
 const LV_STATE={Mumbai:"IN-MH",Pune:"IN-MH",Nagpur:"IN-MH",Nashik:"IN-MH",Delhi:"IN-DL",Bengaluru:"IN-KA",Mysuru:"IN-KA",Mangaluru:"IN-KA",Hyderabad:"IN-TG",Chennai:"IN-TN",Coimbatore:"IN-TN",Madurai:"IN-TN",Kolkata:"IN-WB",Siliguri:"IN-WB",Ahmedabad:"IN-GJ",Surat:"IN-GJ",Vadodara:"IN-GJ",Jaipur:"IN-RJ",Udaipur:"IN-RJ",Jodhpur:"IN-RJ",Lucknow:"IN-UP",Noida:"IN-UP",Varanasi:"IN-UP",Agra:"IN-UP",Chandigarh:"IN-CH",Kochi:"IN-KL",Thiruvananthapuram:"IN-KL",Goa:"IN-GA",Gurugram:"IN-HR",Indore:"IN-MP",Bhopal:"IN-MP",Guwahati:"IN-AS",Bhubaneswar:"IN-OR",Dehradun:"IN-UT",Rishikesh:"IN-UT",Amritsar:"IN-PB",Ludhiana:"IN-PB",Patna:"IN-BR",Ranchi:"IN-JH",Raipur:"IN-CT",Visakhapatnam:"IN-AP",Shillong:"IN-ML"};
@@ -19,6 +23,7 @@ function lvParams(f,q){const I=parseQ(q),p={countries:"IN"},cats=new Set([...f.c
  const ag=f.aGender||I.aGender;if(/wom|fem/i.test(ag))p.audience_gender="female";else if(/men|male/i.test(ag))p.audience_gender="male";
  const a=[...ages].find(x=>/18|25|35|45/.test(x));if(a)p.audience_age=a.replace(/[–-]/,"_to_");
  const sim=f.similar||I.similar;if(sim&&C[sim])p.similar=C[sim].h;
+ const hd=(q||"").trim().match(/^@[\w.]{1,30}$/);if(hd&&!p.similar){p.query=hd[0];p.limit=48;return p}
  if(!p.similar){const known=[...locs,...langs].map(x=>x.toLowerCase());const words=(q||"").toLowerCase().replace(/[^\p{L}\p{N}@._ ]/gu," ").split(/\s+/).filter(w=>w.length>2&&!LV_STOP.has(w)&&!known.includes(w)&&!/^\d/.test(w)&&!/^(nano|micro|macro|mega|mid|tier|women|men|female|male|audience|hindi|english)$/.test(w));
   if(words.length&&!ints.size)p.query=words.slice(0,3).join(" ");}
  if(!p.query&&!p.similar)p.rec="most_relevant_for_me";
@@ -27,7 +32,7 @@ function lvParams(f,q){const I=parseQ(q),p={countries:"IN"},cats=new Set([...f.c
 async function lvFetch(url,opt){const r=await fetch(url,{credentials:"same-origin",...opt});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.message||"Request failed");e.code=j.error;e.status=r.status;throw e}return j}
 
 /* one Meta creator -> the shape the prototype's cards, profile and compare read */
-function lvAdopt(m,i){const k=lvKey(m.username),old=C[k]||{};if(m.pic)LIVEPIC[k]=m.pic;
+function lvAdopt(m,i){const k=lvKey(m.username),old=C[k]||{};LIVEPIC[k]=m.pic||LIVEPIC[k]||lvAvatar(m.username);
  let er=m.interaction;if(er!=null){er=er<=1?er*100:er;er=Math.round(er*10)/10}
  const v=m.medianViews||old.v||null,costN=v?Math.max(1000,Math.round(v*.85/500)*500):null;
  const why=[];if((m.badges||[]).includes("Partnership ads"))why.push("Has run partnership ads before");if((m.badges||[]).includes("Branded content"))why.push("Experienced with branded content");if((m.badges||[]).includes("Strong hooks"))why.push("Viewers watch past the first 3 seconds");if((m.badges||[]).includes("Engaging reels"))why.push("Reels get more likes, comments and shares per view than similar creators");if((m.badges||[]).includes("Responsive"))why.push("Usually replies within 48 hours");if(!why.length)why.push("Recommended by Meta for your brand's partnership ads");
@@ -64,7 +69,7 @@ sxApply=function(o={}){if(!LIVE.on)return _lvApply(o);const sig=lvSig(sx.f,sx.q)
    .finally(()=>{if(run!==LIVE.busy)return;sxSetBusy(false);_lvApply({...o,first:true});lvNote()});return}
  _lvApply(o);lvNote()};
 function lvNote(){if(!LIVE.on||sx.mode!=="results")return;const kw=sxEl("sxKw"),n=LIVE.res?LIVE.res.list.length:0;kw.hidden=false;
- kw.innerHTML=LIVE.err?`${ic("info",14)}<span>${esc(LIVE.err.message)}</span>`:`${ic("check",14)}<span>Live from Meta's creator marketplace for @${esc(LIVE.page.ig.username)}. Tone, format, quality and CPV filters don't apply to live results yet.</span>`;
+ kw.innerHTML=LIVE.err?`${ic("info",14)}<span>${esc(LIVE.err.message)}</span>`:(LIVE.res&&LIVE.res.list.some(k=>/^mocked_/.test(C[k].h))?`${ic("info",14)}<span>These are Meta's test creators. Real creators appear once App Review grants Advanced Access for creator discovery.</span>`:`${ic("check",14)}<span>Live from Meta's creator marketplace for @${esc(LIVE.page.ig.username)}. Tone, format, quality and CPV filters don't apply to live results yet.</span>`);
  const mn=sxEl("sxMoreN");if(mn&&!LIVE.err)mn.textContent=n?`${n} live creators`:"";
  if(LIVE.err&&!n){sxEl("sxGrid").className="";sxEl("sxGrid").innerHTML=`<div class="sxnone"><h3>${LIVE.err.code==="not_eligible"?"Live search isn't available for this account yet":"Couldn't load live creators"}</h3><p>${esc(LIVE.err.message)}</p><div class="sxfix"><button class="chip" id="lvRetry">${ic("replay",13)}Try again</button></div></div>`;$("#lvRetry").onclick=()=>{LIVE.key="";sxApply()}}}
 
