@@ -1,4 +1,5 @@
 /* ---------- V5 live data: Meta Creator Discovery (inlined into public/index.html by scripts/build.mjs) ---------- */
+IC.heart='<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor" stroke="none"/>';
 const LIVE={on:false,configured:false,page:null,pages:[],res:null,key:"",busy:0,err:null};
 window.LIVEPIC=window.LIVEPIC||{};
 /* avatar for creators with no usable photo (Meta's test accounts have none) */
@@ -35,9 +36,9 @@ async function lvFetch(url,opt){const r=await fetch(url,{credentials:"same-origi
 function lvAdopt(m,i){const k=lvKey(m.username),old=C[k]||{};LIVEPIC[k]=m.pic||LIVEPIC[k]||lvAvatar(m.username);
  let er=m.interaction;if(er!=null){er=er<=1?er*100:er;er=Math.round(er*10)/10}
  const v=m.medianViews||old.v||null,costN=v?Math.max(1000,Math.round(v*.85/500)*500):null;
- const why=[];if((m.badges||[]).includes("Partnership ads"))why.push("Has run partnership ads before");if((m.badges||[]).includes("Branded content"))why.push("Experienced with branded content");if((m.badges||[]).includes("Strong hooks"))why.push("Viewers watch past the first 3 seconds");if((m.badges||[]).includes("Engaging reels"))why.push("Reels get more likes, comments and shares per view than similar creators");if((m.badges||[]).includes("Responsive"))why.push("Usually replies within 48 hours");if(!why.length)why.push(m.source==="business_discovery"?(m.avgEngagement!=null?`Averages ${fmt(m.avgEngagement)} likes and comments per post`:"Public Instagram professional account"):"Recommended by Meta for your brand's partnership ads");if(m.source==="business_discovery"&&m.posts)why.push(`${fmt(m.posts)} posts on Instagram`);
+ const why=[];if((m.badges||[]).includes("Partnership ads"))why.push("Has run partnership ads before");if((m.badges||[]).includes("Branded content"))why.push("Experienced with branded content");if((m.badges||[]).includes("Strong hooks"))why.push("Viewers watch past the first 3 seconds");if((m.badges||[]).includes("Engaging reels"))why.push("Reels get more likes, comments and shares per view than similar creators");if((m.badges||[]).includes("Responsive"))why.push("Usually replies within 48 hours");if(!why.length)why.push(m.source==="business_discovery"?(m.avgEngagement!=null?`Averages ${fmt(m.avgEngagement)} likes and comments per post`:"Public Instagram professional account"):"Recommended by Meta for your brand's partnership ads");if(m.source==="business_discovery"){if(m.medianViews)why.push(`Recent Reels get about ${fmt(m.medianViews)} views each`);if(m.perWeek)why.push(`Posts about ${m.perWeek} times a week`);else if(m.posts)why.push(`${fmt(m.posts)} posts on Instagram`)}
  const partners=m.partners&&m.partners.length?m.partners:(old.brands||[]);const comp=partners.find(b=>LV_COMP.some(x=>b.toLowerCase().includes(x.toLowerCase())));
- const c=Object.assign(old,{live:true,name:m.name||(old.live&&old.name)||m.username,h:m.username,city:m.country==="IN"?"India":(m.country||"Instagram"),source:m.source||"creator_marketplace",cat:m.category||"Creator",
+ const c=Object.assign(old,{live:true,name:m.name||(old.live&&old.name)||m.username,h:m.username,city:m.country==="IN"?"India":(m.country||""),source:m.source||"creator_marketplace",cat:m.category||"Creator",
   cx:["Live›"+(m.category||"Creator")],tn:[],fm:[],ql:"",langs:[],gender:m.gender==="female"?"Women":m.gender==="male"?"Men":"",ages:[],acities:[],women:null,
   f:m.followers??old.f??0,v,er:er??old.er??null,fit:m.source==="business_discovery"?0:(old.fit||Math.max(70,96-i)),why,brands:partners,comp:comp?[comp,null]:null,costN,cost:costN?inrS(costN):"—",
   cpv:v&&costN?costN/v:null,reach:v?v*.7:null,cpr:v&&costN?costN/(v*.7):null,meta:m,badges:m.badges||[],email:m.email,verified:m.verified,pop:0});
@@ -47,9 +48,12 @@ function lvProfile(k){const c=C[k],m=c.meta||{},A=m.audience||{};
  const cities=(A.cities||[]).slice(0,4).map(r=>[r.key.split(",")[0],r.pct]);
  const ord=["13-17","18-24","25-34","35-44","45-54","55-64","65+"],ageRows=(A.ages||[]).map(r=>[r.key.replace("-","–"),r.pct]).sort((a,b)=>ord.indexOf(a[0].replace("–","-"))-ord.indexOf(b[0].replace("–","-"))).slice(0,5);
  const fem=(A.genders||[]).find(r=>/^f/i.test(r.key));
- const reels=(m.media||[]).filter(x=>x.views!=null||x.thumb).slice(0,3).map(x=>({t:(x.caption||"").split("\n")[0].slice(0,42)||"Post",v:x.views!=null?x.views:x.likes,thumb:x.thumb,url:x.permalink}));
- const watch=[];if(c.comp)watch.push(`Worked with ${c.comp[0]} in the last 12 months`);if(c.er!=null&&c.er<4.5)watch.push("Interaction rate is below 4.5%");if(!c.email)watch.push("No public contact email");if(!m.medianViews)watch.push("No recent Reel views to estimate cost from");if(!watch.length)watch.push("Rates are estimated from views until she shares her rate card");
- return{c,live:true,bio:m.bio||"",hook:m.hook!=null?Math.round((m.hook<=1?m.hook*100:m.hook)):null,cats:[c.cat],main:c.cat,tier:tierOf(c),real:null,post:0,last:0,cities,ageRows,women:fem?fem.pct:null,costN:c.costN||0,brands:c.brands,collabs:c.brands.length,watch,reels,langs:[],matched:[c.cat,c.city].filter(Boolean)}}
+ const withViews=(m.media||[]).filter(x=>x.views>0),pool=withViews.length?withViews:(m.media||[]).filter(x=>x.thumb);
+ const reels=pool.slice(0,3).map(x=>({t:(x.caption||"").split("\n")[0].slice(0,42)||"Post",v:x.views>0?x.views:x.likes,like:!(x.views>0),thumb:x.thumb,url:x.permalink}));
+ const watch=[];if(c.comp)watch.push(`Worked with ${c.comp[0]} in the last 12 months`);if(c.er!=null&&c.er<4.5)watch.push(`${(m.source==="business_discovery"?"Engagement":"Interaction")} rate is below 4.5%`);if(!c.email)watch.push("No public contact email");if(!m.medianViews)watch.push("No recent Reel views to estimate cost from");if(m.lastDays!=null&&m.lastDays>21)watch.push(`Last posted ${m.lastDays} days ago`);if(!watch.length)watch.push("Rates are estimated from views until she shares her rate card");
+ const bd=m.source==="business_discovery";
+ return{c,live:true,reelsLabel:withViews.length?"Recent Reels":"Recent posts",erLabel:bd?"Engagement rate":null,brandLabel:bd?"brands in #ad / #collab posts":null,
+  stat4:bd?[m.perWeek!=null?m.perWeek+"×":"–","Posts a week",m.lastDays!=null?(m.lastDays===0?"Posted today":`Last post ${m.lastDays}d ago`):"No recent posts"]:null,bio:m.bio||"",hook:m.hook!=null?Math.round((m.hook<=1?m.hook*100:m.hook)):null,cats:[c.cat],main:c.cat,tier:tierOf(c),real:null,post:0,last:0,cities,ageRows,women:fem?fem.pct:null,costN:c.costN||0,brands:c.brands,collabs:c.brands.length,watch,reels,langs:[],matched:[c.cat,c.city].filter(Boolean)}}
 
 /* wrap the prototype's functions: sample data stays the fallback whenever no brand is connected */
 const _lvResults=results;
@@ -68,7 +72,8 @@ sxApply=function(o={}){if(!LIVE.on)return _lvApply(o);const sig=lvSig(sx.f,sx.q)
    .catch(e=>{if(run!==LIVE.busy)return;LIVE.err=e;LIVE.key=sig;LIVE.res={list:[]};if(e.status===401){lvSet(null)}})
    .finally(()=>{if(run!==LIVE.busy)return;sxSetBusy(false);_lvApply({...o,first:true});lvNote()});return}
  _lvApply(o);lvNote()};
-function lvNote(){if(!LIVE.on||sx.mode!=="results")return;const kw=sxEl("sxKw"),n=LIVE.res?LIVE.res.list.length:0;kw.hidden=false;
+const lvTidy=()=>$$("#sxGrid .cbot .loc").forEach(x=>{if(!x.textContent.trim())x.remove()});
+function lvNote(){if(!LIVE.on||sx.mode!=="results")return;lvTidy();const kw=sxEl("sxKw"),n=LIVE.res?LIVE.res.list.length:0;kw.hidden=false;
  if(LIVE.res&&LIVE.res.pending&&!LIVE.err){kw.innerHTML=`${ic("info",14)}<span>Waiting on Meta's App Review for creator search. Handle lookups show real data now.</span>`;
   sxEl("sxGrid").className="";sxEl("sxGrid").innerHTML=`<div class="sxnone lvpend"><span class="orbw lg" aria-hidden="true"><span class="orb"></span></span><h3>Real creator search is waiting on Meta</h3><p>${esc(LIVE.res.message)}</p>
    <form class="lvlook" id="lvLook"><span>@</span><input id="lvLookIn" placeholder="creator handle" autocomplete="off" aria-label="Creator handle"><button class="btn pri sm">Look up</button></form></div>`;
