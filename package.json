@@ -1,0 +1,10 @@
+{
+  "name": "tist-brand-home",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && vercel dev"
+  },
+  "engines": { "node": ">=20" }
+}
