@@ -47,7 +47,11 @@ export default async function handler(req, res) {
 
     if (!pages.length) return back(res, base, "connect=failed&reason=no_instagram");
 
-    const value = seal({ pages, sel: 0, exp: Date.now() + 60 * 864e5 });
+    // Which permissions the brand actually granted (the dialog lets them untick some)
+    let granted = [];
+    try { const pr = await graph("/me/permissions", { access_token: long.access_token }); granted = (pr.data || []).filter((x) => x.status === "granted").map((x) => x.permission); } catch {}
+    console.log("connect", JSON.stringify({ pages: pages.length, granted }));
+    const value = seal({ pages, sel: 0, ut: long.access_token, granted, exp: Date.now() + 60 * 864e5 });
     res.statusCode = 302;
     res.setHeader("Set-Cookie", [cookie("tist_state", "", 0), cookie("tist_s", value, 60 * 86400)]);
     res.setHeader("Location", `${base}/?connect=ok${pages.length > 1 ? "&pick=1" : ""}`);

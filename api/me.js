@@ -22,5 +22,6 @@ export default function handler(req, res) {
     page: p ? { name: p.name, ig: p.ig } : null,
     pages: s ? s.pages.map((x, i) => ({ index: i, name: x.name, ig: x.ig })) : [],
     selected: s ? s.sel || 0 : 0,
+    granted: s ? s.granted || null : null,
   });
 }
