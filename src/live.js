@@ -35,11 +35,11 @@ async function lvFetch(url,opt){const r=await fetch(url,{credentials:"same-origi
 function lvAdopt(m,i){const k=lvKey(m.username),old=C[k]||{};LIVEPIC[k]=m.pic||LIVEPIC[k]||lvAvatar(m.username);
  let er=m.interaction;if(er!=null){er=er<=1?er*100:er;er=Math.round(er*10)/10}
  const v=m.medianViews||old.v||null,costN=v?Math.max(1000,Math.round(v*.85/500)*500):null;
- const why=[];if((m.badges||[]).includes("Partnership ads"))why.push("Has run partnership ads before");if((m.badges||[]).includes("Branded content"))why.push("Experienced with branded content");if((m.badges||[]).includes("Strong hooks"))why.push("Viewers watch past the first 3 seconds");if((m.badges||[]).includes("Engaging reels"))why.push("Reels get more likes, comments and shares per view than similar creators");if((m.badges||[]).includes("Responsive"))why.push("Usually replies within 48 hours");if(!why.length)why.push("Recommended by Meta for your brand's partnership ads");
+ const why=[];if((m.badges||[]).includes("Partnership ads"))why.push("Has run partnership ads before");if((m.badges||[]).includes("Branded content"))why.push("Experienced with branded content");if((m.badges||[]).includes("Strong hooks"))why.push("Viewers watch past the first 3 seconds");if((m.badges||[]).includes("Engaging reels"))why.push("Reels get more likes, comments and shares per view than similar creators");if((m.badges||[]).includes("Responsive"))why.push("Usually replies within 48 hours");if(!why.length)why.push(m.source==="business_discovery"?(m.avgEngagement!=null?`Averages ${fmt(m.avgEngagement)} likes and comments per post`:"Public Instagram professional account"):"Recommended by Meta for your brand's partnership ads");if(m.source==="business_discovery"&&m.posts)why.push(`${fmt(m.posts)} posts on Instagram`);
  const partners=m.partners&&m.partners.length?m.partners:(old.brands||[]);const comp=partners.find(b=>LV_COMP.some(x=>b.toLowerCase().includes(x.toLowerCase())));
- const c=Object.assign(old,{live:true,name:old.name&&old.live?old.name:(m.username),h:m.username,city:m.country==="IN"?"India":(m.country||"—"),cat:m.category||"Creator",
+ const c=Object.assign(old,{live:true,name:m.name||(old.live&&old.name)||m.username,h:m.username,city:m.country==="IN"?"India":(m.country||"Instagram"),source:m.source||"creator_marketplace",cat:m.category||"Creator",
   cx:["Live›"+(m.category||"Creator")],tn:[],fm:[],ql:"",langs:[],gender:m.gender==="female"?"Women":m.gender==="male"?"Men":"",ages:[],acities:[],women:null,
-  f:m.followers??old.f??0,v,er:er??old.er??null,fit:old.fit||Math.max(70,96-i),why,brands:partners,comp:comp?[comp,null]:null,costN,cost:costN?inrS(costN):"—",
+  f:m.followers??old.f??0,v,er:er??old.er??null,fit:m.source==="business_discovery"?0:(old.fit||Math.max(70,96-i)),why,brands:partners,comp:comp?[comp,null]:null,costN,cost:costN?inrS(costN):"—",
   cpv:v&&costN?costN/v:null,reach:v?v*.7:null,cpr:v&&costN?costN/(v*.7):null,meta:m,badges:m.badges||[],email:m.email,verified:m.verified,pop:0});
  C[k]=c;return k}
 
@@ -47,7 +47,7 @@ function lvProfile(k){const c=C[k],m=c.meta||{},A=m.audience||{};
  const cities=(A.cities||[]).slice(0,4).map(r=>[r.key.split(",")[0],r.pct]);
  const ord=["13-17","18-24","25-34","35-44","45-54","55-64","65+"],ageRows=(A.ages||[]).map(r=>[r.key.replace("-","–"),r.pct]).sort((a,b)=>ord.indexOf(a[0].replace("–","-"))-ord.indexOf(b[0].replace("–","-"))).slice(0,5);
  const fem=(A.genders||[]).find(r=>/^f/i.test(r.key));
- const reels=(m.media||[]).filter(x=>x.views!=null||x.thumb).slice(0,3).map(x=>({t:(x.caption||"").split("\n")[0].slice(0,42)||"Reel",v:x.views||0,thumb:x.thumb,url:x.permalink}));
+ const reels=(m.media||[]).filter(x=>x.views!=null||x.thumb).slice(0,3).map(x=>({t:(x.caption||"").split("\n")[0].slice(0,42)||"Post",v:x.views!=null?x.views:x.likes,thumb:x.thumb,url:x.permalink}));
  const watch=[];if(c.comp)watch.push(`Worked with ${c.comp[0]} in the last 12 months`);if(c.er!=null&&c.er<4.5)watch.push("Interaction rate is below 4.5%");if(!c.email)watch.push("No public contact email");if(!m.medianViews)watch.push("No recent Reel views to estimate cost from");if(!watch.length)watch.push("Rates are estimated from views until she shares her rate card");
  return{c,live:true,bio:m.bio||"",hook:m.hook!=null?Math.round((m.hook<=1?m.hook*100:m.hook)):null,cats:[c.cat],main:c.cat,tier:tierOf(c),real:null,post:0,last:0,cities,ageRows,women:fem?fem.pct:null,costN:c.costN||0,brands:c.brands,collabs:c.brands.length,watch,reels,langs:[],matched:[c.cat,c.city].filter(Boolean)}}
 
@@ -64,11 +64,19 @@ const lvSig=(f,q)=>JSON.stringify(lvParams(f,q));
 const _lvApply=sxApply;
 sxApply=function(o={}){if(!LIVE.on)return _lvApply(o);const sig=lvSig(sx.f,sx.q);
  if(LIVE.key!==sig){const run=++LIVE.busy;sxSetBusy(true);sxEl("sxSum").classList.add("dim");
-  lvFetch("/api/creators/search?"+new URLSearchParams(lvParams(sx.f,sx.q))).then(j=>{if(run!==LIVE.busy)return;LIVE.err=null;LIVE.key=sig;LIVE.res={list:j.data.map(lvAdopt),after:j.after,sent:j.sent}})
+  lvFetch("/api/creators/search?"+new URLSearchParams(lvParams(sx.f,sx.q))).then(j=>{if(run!==LIVE.busy)return;LIVE.err=null;LIVE.key=sig;LIVE.res={list:j.data.map(lvAdopt),after:j.after,sent:j.sent,pending:!!j.pending,message:j.message,source:j.source}})
    .catch(e=>{if(run!==LIVE.busy)return;LIVE.err=e;LIVE.key=sig;LIVE.res={list:[]};if(e.status===401){lvSet(null)}})
    .finally(()=>{if(run!==LIVE.busy)return;sxSetBusy(false);_lvApply({...o,first:true});lvNote()});return}
  _lvApply(o);lvNote()};
 function lvNote(){if(!LIVE.on||sx.mode!=="results")return;const kw=sxEl("sxKw"),n=LIVE.res?LIVE.res.list.length:0;kw.hidden=false;
+ if(LIVE.res&&LIVE.res.pending&&!LIVE.err){kw.innerHTML=`${ic("info",14)}<span>Waiting on Meta's App Review for creator search. Handle lookups show real data now.</span>`;
+  sxEl("sxGrid").className="";sxEl("sxGrid").innerHTML=`<div class="sxnone lvpend"><span class="orbw lg" aria-hidden="true"><span class="orb"></span></span><h3>Real creator search is waiting on Meta</h3><p>${esc(LIVE.res.message)}</p>
+   <form class="lvlook" id="lvLook"><span>@</span><input id="lvLookIn" placeholder="creator handle" autocomplete="off" aria-label="Creator handle"><button class="btn pri sm">Look up</button></form></div>`;
+  const mn=sxEl("sxMoreN");if(mn)mn.textContent="";$("#lvLook").onsubmit=e=>{e.preventDefault();const v=$("#lvLookIn").value.trim().replace(/^@/,"");if(v)goSearch("@"+v)};return}
+ const foot=document.querySelector("#vSearch > .note");if(foot)foot.textContent=`Live data from Meta for @${LIVE.page.ig.username}. Costs are estimates until creators share rate cards.`;
+ if(LIVE.res&&LIVE.res.source==="business_discovery"&&!LIVE.err){$$("#sxGrid .ccard .fp, #sxGrid .tr .fb").forEach(x=>x.remove());const mn2=sxEl("sxMoreN");if(mn2)mn2.textContent="";const mw=sxEl("sxMoreW");if(mw)mw.hidden=true;kw.innerHTML=n?`${ic("check",14)}<span>Real public data from Instagram for @${esc(C[LIVE.res.list[0]].h)}. Audience details unlock with App Review.</span>`:`${ic("info",14)}<span>No Business or Creator account with that handle.</span>`;
+  if(!n){const hd=(sx.q||"").trim();sxEl("sxGrid").className="";sxEl("sxGrid").innerHTML=`<div class="sxnone lvpend"><h3>No creator account called ${esc(hd)}</h3><p>Only Instagram Business and Creator accounts can be looked up. Check the spelling, or try another handle.</p>
+   <form class="lvlook" id="lvLook"><span>@</span><input id="lvLookIn" placeholder="creator handle" autocomplete="off" aria-label="Creator handle"><button class="btn pri sm">Look up</button></form></div>`;$("#lvLook").onsubmit=e=>{e.preventDefault();const v=$("#lvLookIn").value.trim().replace(/^@/,"");if(v)goSearch("@"+v)}}return}
  kw.innerHTML=LIVE.err?`${ic("info",14)}<span>${esc(LIVE.err.message)}</span>`:(LIVE.res&&LIVE.res.list.some(k=>/^mocked_/.test(C[k].h))?`${ic("info",14)}<span>These are Meta's test creators. Real creators appear once App Review grants Advanced Access for creator discovery.</span>`:`${ic("check",14)}<span>Live from Meta's creator marketplace for @${esc(LIVE.page.ig.username)}. Tone, format, quality and CPV filters don't apply to live results yet.</span>`);
  const mn=sxEl("sxMoreN");if(mn&&!LIVE.err)mn.textContent=n?`${n} live creators`:"";
  if(LIVE.err&&!n){sxEl("sxGrid").className="";sxEl("sxGrid").innerHTML=`<div class="sxnone"><h3>${LIVE.err.code==="not_eligible"?"Live search isn't available for this account yet":"Couldn't load live creators"}</h3><p>${esc(LIVE.err.message)}</p><div class="sxfix"><button class="chip" id="lvRetry">${ic("replay",13)}Try again</button></div></div>`;$("#lvRetry").onclick=()=>{LIVE.key="";sxApply()}}}
@@ -76,7 +84,9 @@ function lvNote(){if(!LIVE.on||sx.mode!=="results")return;const kw=sxEl("sxKw"),
 const _lvProf=prof;prof=function(k){return C[k]&&C[k].live?lvProfile(k):_lvProf(k)};
 async function lvDetail(k){const c=C[k];if(!c||!c.live||c.detailed)return;try{const m=await lvFetch("/api/creators/profile?username="+encodeURIComponent(c.h));c.detailed=true;lvAdopt({...m},Math.max(0,96-c.fit))}catch(e){toast(e.message,"info")}}
 const _lvOpen=openCreator;openCreator=async function(k,list){if(C[k]&&C[k].live&&!C[k].detailed){toast("Loading live profile…","eye");await lvDetail(k)}_lvOpen(k,list)};
-const _lvCpRender=cpRender;cpRender=function(first){_lvCpRender(first);const k=cpList[cpI];if(C[k]&&C[k].live){const b=$("#cpBody [data-a=ig]");if(b)b.onclick=()=>window.open("https://www.instagram.com/"+C[k].h+"/","_blank","noopener");
+const _lvCpRender=cpRender;cpRender=function(first){_lvCpRender(first);const k=cpList[cpI];
+ if(C[k]&&C[k].source==="business_discovery"){$$("#cpBody .cpph .fp").forEach(x=>x.remove());const mh=$("#cpBody .cpmh");if(mh)mh.innerHTML=`<span class="cpai"><span class="orbw" aria-hidden="true"><span class="orb"></span></span></span><span>Brand fit scoring unlocks with App Review. Showing real public Instagram data.</span>`}
+ if(C[k]&&C[k].live){const b=$("#cpBody [data-a=ig]");if(b)b.onclick=()=>window.open("https://www.instagram.com/"+C[k].h+"/","_blank","noopener");
   $$("#cpBody .cpr").forEach((el,i)=>{const r=prof(k).reels[i];if(r&&r.url){el.style.cursor="pointer";el.onclick=()=>window.open(r.url,"_blank","noopener")}})}
  const n=cpList.indexOf(k);if(C[cpList[n+1]]&&C[cpList[n+1]].live)lvDetail(cpList[n+1])};
 const _lvOpenCmp=openCmp;openCmp=async function(list){const ks=list||cmp;const need=ks.filter(k=>C[k]&&C[k].live&&!C[k].detailed);if(need.length){toast("Loading live data for compare…","eye");await Promise.all(need.map(lvDetail))}_lvOpenCmp(list)};

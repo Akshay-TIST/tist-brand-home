@@ -34,11 +34,16 @@ There is no database. Each brand's Page token lives only in an encrypted, HttpOn
 | `META_APP_ID` | App ID from App settings → Basic |
 | `META_APP_SECRET` | App secret from App settings → Basic |
 | `SESSION_SECRET` | Any random string, 32+ characters |
+| `META_DISCOVERY_ACCESS` | `standard` (default) or `advanced`. Set `advanced` once App Review approves creator discovery |
 | `GRAPH_VERSION` | Optional, defaults to `v25.0` |
 | `META_CONFIG_ID` | Optional, for Facebook Login for Business configurations |
 | `APP_URL` | Optional, pins the OAuth redirect host |
 
 4. Redeploy. The top bar shows **Connect Instagram** once the keys are set (it shows **Sample data** until then).
+
+**Before App Review** (`META_DISCOVERY_ACCESS=standard`): Meta's creator search only returns test accounts, so the app hides them. Open searches show a waiting state, and `@handle` searches use the Business Discovery API for real public data (followers, bio, photo, recent posts with likes and comments) on any Instagram Business or Creator account.
+
+**After App Review**: set `META_DISCOVERY_ACCESS=advanced` and redeploy. Open searches then return real creators from Meta's creator marketplace, with audience data and brand-fit ranking.
 
 Until Meta approves **Advanced Access** for `instagram_creator_marketplace_discovery` in App Review, the API returns test data only.
 

@@ -1066,6 +1066,9 @@ body.cmp-on .cslf{bottom:94px}
 .bsw .orb::after{inset:0}
 @media(min-width:861px){.side:not(:hover):not(.pin):not(:has(:focus-visible)) .bsw{padding:0 0 0 9px!important}}
 /* ---------- V5 live data ---------- */
+.lvpend .orbw.lg{width:64px;height:64px;margin:0 auto 4px}
+.lvlook{display:flex;align-items:center;gap:6px;width:min(380px,100%);height:46px;padding:0 5px 0 14px;border:1px solid #0a1b3117;border-radius:14px;background:#fff;margin-top:4px}
+.lvlook span{color:var(--mut)}.lvlook input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:15px}.lvlook:focus-within{border-color:#0a1b3140}
 .lvb{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;color:var(--ink);white-space:nowrap}
 .lvb.on i{width:7px;height:7px;border-radius:50%;background:#1f9d55;box-shadow:0 0 0 3px #1f9d5526}
 .lvb.off{color:var(--mut);border-style:dashed}
@@ -1388,7 +1391,7 @@ function cmpRows(){const P={};cmp.forEach(k=>P[k]=prof(k));
   ["Formats","",k=>({html:tagsCell(k,fmts(k),shared(fmts)),raw:fmts(k).join()})],
   ["Production","",k=>({html:`<span class="tg">${C[k].ql}</span>`,raw:C[k].ql})]]],
  ["Brand fit",[
-  ["Brand fit","For "+BR.name,k=>({...num(C[k].fit+"%","",C[k].fit),v:C[k].fit,b:"hi"})],
+  ["Brand fit","For "+BR.name,k=>C[k].source==="business_discovery"?{html:`<span class="mut">Not scored yet</span>`,raw:"na"}:({...num(C[k].fit+"%","",C[k].fit),v:C[k].fit,b:"hi"})],
   ["Why they fit","",k=>({html:`<ul class="cmpul">${C[k].why.slice(0,2).map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`})],
   ["Past brands","Last 12 months",k=>({html:tagsCell(k,brands(k),shared(brands)),raw:brands(k).join()})],
   ["Competitors","Lakmé, Maybelline, MAC and others",k=>{const c=C[k].comp;return{html:c&&c[1]<=90?`<span class="wt">${ic("info",12)}${esc(c[0])}, ${c[1]} days ago</span>`:c?`<span class="mut">${esc(c[0])}, ${c[1]} days ago</span>`:`<span class="bt">${ic("check",12)}None</span>`,raw:c?c.join():"none"}}],
